@@ -1,0 +1,12 @@
+# Dependencies and generated output
+**/node_modules/
+**/dist/
+**/coverage/
+*.log
+
+# Local secrets and environment overrides
+**/.env
+**/.env.local
+**/.env.*.local
+
+# The committed frontend/.env.production contains only the public API URL.

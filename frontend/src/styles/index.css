@@ -1,0 +1,36 @@
+@import './fonts.css';
+@import './tailwind.css';
+@import './theme.css';
+
+@media (max-width: 767px) {
+  html {
+    scroll-padding-top: 5rem;
+  }
+}
+
+/* Keep the hero callout clear of the decoration on near-square tablet windows. */
+@media (min-width: 768px) and (max-aspect-ratio: 6/5) {
+  .hero-section {
+    min-height: auto;
+    padding-top: 5rem;
+    padding-bottom: 4rem;
+  }
+
+  .hero-section > .container > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .hero-copy {
+    text-align: center;
+  }
+
+  .hero-copy > p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-flower-top-right {
+    display: none;
+  }
+}
