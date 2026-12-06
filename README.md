@@ -1,33 +1,78 @@
-# Portfolio
+<div align="center">
 
-Portfolio Bartosza Krawczyka składa się z publicznej strony internetowej oraz małego API do formularza kontaktowego.
+# Bartosz Krawczyk
 
-## Struktura repozytorium
+### Portfolio · .NET / C# Backend · React
 
-- `frontend/` — React, TypeScript i Vite; buduje statyczne pliki strony.
-- `backend/` — Express i TypeScript; obsługuje formularz kontaktowy i wysyłkę SMTP.
-- `resources/` — dodatkowe zasoby, w tym animacja słonecznika.
+APIs, integrations, and data migration systems — with a little React on the front.
 
-Frontend i backend mają osobne zależności i pliki README. Zainstaluj je osobno z odpowiednich katalogów.
+[Visit the portfolio](https://bartoszkrawczyk.dev) · [Contact](mailto:info@bartoszkrawczyk.dev)
 
-## Uruchomienie lokalne
+![React](https://img.shields.io/badge/React-frontend-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-typed-3178c6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-API-339933?logo=nodedotjs&logoColor=white)
 
-1. Zainstaluj Node.js 20 lub nowszy.
-2. Skonfiguruj backend według [README backendu](backend/README.md), w tym lokalny plik `backend/.env`.
-3. W osobnym terminalu uruchom frontend według [README frontendu](frontend/README.md).
-4. Lokalny Vite przekazuje żądania `/api` do backendu na porcie 5278.
+</div>
 
-## Wdrożenie
+---
 
-- Frontend zbuduj poleceniem `npm run build` w `frontend`; na hosting strony wgraj zawartość `frontend/dist`.
-- Backend zbuduj i uruchom jako osobną aplikację Node na subdomenie API; ustaw sekrety SMTP oraz `CORS_ORIGINS` w konfiguracji hostingu.
-- Produkcyjny adres API frontendu znajduje się w `frontend/.env.production`. To publiczna konfiguracja, nie sekret.
-- Zdjęcie profilowe jest hostowane osobno pod `https://bartoszkrawczyk.dev/images/profile_photo.jpg`; wgraj je bezpośrednio na hosting strony, poza repozytorium.
+## The project
 
-## Bezpieczeństwo
+A personal portfolio with a bilingual React site and a small Node.js API that delivers contact form messages over SMTP.
 
-Aktywne API udostępnia tylko zdrowie usługi i formularz kontaktowy. Kod tras logowania, bloga i projektów pozostaje niepodłączony w bieżącym `backend/src/app.ts`; nie jest publicznym API.
+```mermaid
+flowchart LR
+  Visitor[Visitor] --> Site[React portfolio]
+  Site -->|HTTPS /api/contact| API[Express API]
+  API -->|SMTP over TLS| Mailbox[Portfolio mailbox]
+```
 
-Backend ma walidację danych, nagłówki Helmet, ograniczenie wielkości JSON, CORS i limit wysyłek. CORS nie blokuje klientów innych niż przeglądarki. Limit wysyłek jest przechowywany lokalnie w procesie, a `trust proxy` musi odpowiadać rzeczywistej liczbie zaufanych proxy.
+## Repository map
 
-Nie commituj plików `.env` ani sekretów. Pliki `.env.example` zawierają wyłącznie przykładowe ustawienia. Przed wdrożeniem sprawdź zależności poleceniem `npm audit` osobno w `frontend` i `backend`.
+| Folder | What lives here |
+| --- | --- |
+| [`frontend/`](frontend/README.md) | React + TypeScript website, built with Vite |
+| [`backend/`](backend/README.md) | Express API for the public contact form |
+| `resources/` | Shared visual resources and animation assets |
+
+Each app has its own dependencies and setup instructions. Install packages from the corresponding folder.
+
+## Quick start
+
+**Requirements:** Node.js 20+ and npm.
+
+1. Configure the mail service in `backend/.env` using [`backend/.env.example`](backend/.env.example).
+2. In one terminal, start the API:
+
+   ```sh
+   cd backend
+   npm ci
+   npm run dev
+   ```
+
+3. In another terminal, start the website:
+
+   ```sh
+   cd frontend
+   npm ci
+   npm run dev
+   ```
+
+Vite runs the site at `http://localhost:5173` and proxies `/api` requests to `http://localhost:5278`.
+
+## Production setup
+
+- Build the website in `frontend` with `npm run build`, then publish the contents of `frontend/dist` to the main site's document root.
+- Build and run the backend as a separate Node.js application on the API subdomain. Set SMTP credentials and `CORS_ORIGINS` in the hosting control panel.
+- `frontend/.env.production` contains the public API base URL. It is configuration, not a secret; override `VITE_API_URL` at build time when deploying elsewhere.
+- The profile photo is hosted separately at [`/images/profile_photo.jpg`](https://bartoszkrawczyk.dev/images/profile_photo.jpg) and is intentionally kept out of this repository.
+
+## Security notes
+
+- The active API routes are `GET /health` and `POST /api/contact`. The auth, blog, and project modules in the backend source are not mounted by the current app.
+- Contact submissions are validated and limited to one per client IP every three minutes. The limiter is in process memory, so it is not shared across instances or restarts.
+- CORS controls browser access; it does not authenticate callers. Configure the one-hop `trust proxy` setting to match the actual hosting path.
+- The API sends an automatic confirmation to the email address submitted in the form. If abuse becomes a problem, consider disabling that reply or adding a challenge such as CAPTCHA.
+- Keep `.env` files and credentials out of Git. Never put secrets in `VITE_*` variables; those values are exposed in the public frontend build.
+
+Run `npm audit` separately in `frontend` and `backend` before deploying dependency updates.

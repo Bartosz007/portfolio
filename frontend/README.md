@@ -1,51 +1,69 @@
-# Frontend portfolio
+<div align="center">
 
-Publiczna strona portfolio Bartosza Krawczyka. Aplikacja jest jednostronicowym frontendem React + TypeScript zbudowanym przy użyciu Vite.
+# Portfolio Frontend
 
-## Wymagania
+### A small, bilingual home for my work and ideas.
 
-- Node.js 20 lub nowszy
-- npm
+[Live site](https://bartoszkrawczyk.dev) · [Repository overview](../README.md)
 
-## Uruchomienie lokalne
+![React](https://img.shields.io/badge/React-UI-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-language-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-build-646cff?logo=vite&logoColor=white)
 
-W katalogu `frontend` wykonaj:
+</div>
 
-    npm ci
-    npm run dev
+---
 
-Vite uruchomi stronę pod adresem `http://localhost:5173`. Podczas developmentu żądania `/api` są przekazywane do backendu pod `http://localhost:5278`; szczegóły uruchomienia znajdują się w [README backendu](../backend/README.md).
+## What it includes
 
-## Budowanie i wdrożenie
+- Polish and English language support.
+- Responsive portfolio pages for the home page, projects, blog, and legal information.
+- A contact form backed by the companion Express API.
+- Local sample content for projects and blog posts.
 
-    npm run build
-    npm run preview
+The login and admin views exist in the frontend, but their API routes are not mounted in the current backend. They are not an active production admin panel.
 
-`npm run build` tworzy statyczną stronę w katalogu `dist`. Wgraj zawartość `dist` do katalogu publicznego hostingu strony. Produkcyjny adres API jest ustawiony w `.env.production` przez `VITE_API_URL`; przy budowaniu zmienna może zostać nadpisana środowiskowo.
+## Local development
 
-Wszystkie zmienne `VITE_*` są wbudowywane do plików publicznej strony. Nie umieszczaj w nich haseł, tokenów ani innych sekretów.
+**Requirements:** Node.js 20+ and npm.
 
-Zdjęcie profilowe jest ładowane osobno z `https://bartoszkrawczyk.dev/images/profile_photo.jpg`. Plik należy wgrać na hosting strony do katalogu `images`; nie dodawaj go do repozytorium. Ikony marki znajdują się w `public/images/icons`.
+From this directory:
 
-## Polecenia
+```sh
+npm ci
+npm run dev
+```
 
-- `npm run dev` — serwer developerski Vite.
-- `npm run build` — sprawdzenie typów i produkcyjny build.
-- `npm run preview` — lokalny podgląd builda.
-- `npm run lint` — ESLint.
-- `npm run format:check` — sprawdzenie formatowania.
+Vite serves the site at `http://localhost:5173`. Requests to `/api` use the development proxy configured in `vite.config.ts`, targeting `http://localhost:5278`. See the [backend setup](../backend/README.md) to start the API.
 
-## Strony i dane
+## Build and deploy
 
-Frontend zawiera stronę główną, blog, projekty, polityki oraz widoki logowania i panelu. Obecne wpisy blogowe i projekty są dostarczane z lokalnych danych przykładowych.
+```sh
+npm run build
+npm run preview
+```
 
-Widoki logowania i panelu administracyjnego są obecne w frontendzie, ale odpowiadające im trasy backendu nie są obecnie montowane. Nie traktuj ich jako działającego, zabezpieczonego panelu produkcyjnego.
+The production build is written to `dist/`. Upload its contents to the main website's document root.
 
-## Bezpieczeństwo
+`VITE_API_URL` is defined in `.env.production` as the API base URL. Change it there, or override it in the build environment, when deploying to another API host. Vite embeds every `VITE_*` value into public files, so never put credentials or private tokens in these variables.
 
-- Backend kontaktowy waliduje pola i ma ograniczenie liczby wysyłek; konfigurację opisuje README backendu.
-- Ograniczenia CORS dotyczą przeglądarek i nie zastępują autoryzacji API.
-- Treści HTML nie powinny być wstawiane przez `dangerouslySetInnerHTML`; treści bloga należy renderować jako tekst albo sanitować sprawdzonym parserem przed dopuszczeniem zewnętrznych danych.
-- Tokeny panelu, jeśli panel zostanie uruchomiony w przyszłości, są przechowywane w `localStorage`; przed aktywacją API należy ponownie przejrzeć model sesji i ochronę przed XSS.
+The profile image loads from `https://bartoszkrawczyk.dev/images/profile_photo.jpg`. Upload that image separately to the website host; it is intentionally excluded from this repository. Brand icons live in `public/images/icons/`.
 
-Przed publikacją zależności sprawdź poleceniem `npm audit` z katalogu `frontend`.
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Vite with hot reload |
+| `npm run build` | Type-check and create the production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm run format:check` | Check formatting |
+
+## Security
+
+- The contact form sends data only to the API configured by `VITE_API_URL`.
+- CORS is enforced by the backend for browser requests, but is not a substitute for API authentication.
+- Blog text is rendered through React rather than inserted as raw HTML. Keep it that way if content later moves to an external API.
+- The dormant admin client stores tokens in `localStorage`; review the session model and XSS protections before connecting it to production endpoints.
+
+Run `npm audit` from this directory before publishing dependency updates.

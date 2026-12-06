@@ -1,61 +1,80 @@
-# Backend portfolio
+<div align="center">
 
-API napisane w Express i TypeScript. W aktualnej konfiguracji obsługuje formularz kontaktowy i wysyła wiadomości przez SMTP.
+# Portfolio API
 
-## Wymagania
+### The small service behind the contact form.
 
-- Node.js 20 lub nowszy
-- npm
-- Konto SMTP z dostępem przez TLS
+![Node.js](https://img.shields.io/badge/Node.js-runtime-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-API-111111?logo=express&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-language-3178c6?logo=typescript&logoColor=white)
 
-## Konfiguracja
+</div>
 
-Skopiuj `.env.example` do `.env` i uzupełnij ustawienia poczty:
+---
 
-- `SMTP_HOST` — serwer SMTP.
-- `SMTP_PORT` — port SMTP; domyślnie 465.
-- `SMTP_USER` i `SMTP_PASSWORD` — dane konta wysyłającego.
-- `CONTACT_RECIPIENT` — odbiorca wiadomości; domyślnie `SMTP_USER`.
-- `CORS_ORIGINS` — dozwolone originy frontendu, oddzielone przecinkami, bez ścieżek i końcowego ukośnika.
-- `PORT` — port aplikacji; domyślnie 5278.
+## Overview
 
-Przykład originów dla lokalnego developmentu i produkcyjnej strony:
+An Express + TypeScript API that validates portfolio contact requests and delivers them through an SMTP server using TLS.
 
-    CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,https://bartoszkrawczyk.dev,https://www.bartoszkrawczyk.dev
+### Active endpoints
 
-Nie commituj `.env` ani sekretów. Na hostingu ustaw je jako zmienne środowiskowe lub sekrety aplikacji. Nie umieszczaj haseł w frontendowych zmiennych `VITE_*`.
+| Method | Route | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Returns a simple service status |
+| `POST` | `/api/contact` | Validates and sends a contact message |
 
-## Uruchomienie lokalne
+The auth, blog, project, database, and OpenAPI modules currently present in `src/` are not mounted by `src/app.ts`; they are not active public endpoints.
 
-W katalogu `backend` wykonaj:
+## Configuration
 
-    npm ci
-    npm run dev
+Copy `.env.example` to `.env`, then set the mail credentials and allowed website origins.
 
-API będzie nasłuchiwać na porcie 5278. W drugim terminalu uruchom frontend; jego proxy Vite przekazuje żądania `/api` do backendu.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `SMTP_HOST` | Yes | SMTP server hostname |
+| `SMTP_PORT` | No | SMTP port; defaults to `465` |
+| `SMTP_USER` | Yes | Sending mailbox username |
+| `SMTP_PASSWORD` | Yes | Sending mailbox password or app password |
+| `CONTACT_RECIPIENT` | No | Destination mailbox; defaults to `SMTP_USER` |
+| `CORS_ORIGINS` | Yes in production | Comma-separated website origins, without paths or trailing slashes |
+| `PORT` | No | Listening port; defaults to `5278` |
 
-## Budowanie i uruchomienie produkcyjne
+Example for local development and the production website:
 
-    npm ci
-    npm run build
-    npm start
+```env
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,https://bartoszkrawczyk.dev,https://www.bartoszkrawczyk.dev
+```
 
-Build TypeScript trafia do `dist`, a `npm start` uruchamia `dist/server.js`. Hosting musi uruchamiać aplikację z tym punktem startowym lub równoważnym wpisem Passenger. Wdrożenie powinno korzystać z HTTPS.
+Keep `.env` and all credentials out of version control. On the host, use its environment-variable or secret settings. Never put SMTP credentials in frontend `VITE_*` variables.
 
-Jeśli aplikacja stoi za reverse proxy, `trust proxy` w `src/app.ts` jest ustawione na jeden przeskok. Ustawienie musi odpowiadać rzeczywistej topologii hostingu; wpływa na rozpoznawanie IP przez limit formularza.
+## Run locally
 
-## Aktywne endpointy
+```sh
+npm ci
+npm run dev
+```
 
-- `GET /health` — prosty status usługi.
-- `POST /api/contact` — przyjmuje `name`, `email`, `message` i opcjonalne ukryte pole antyspamowe `website`.
+The API listens on port `5278` by default. Start the frontend separately; its Vite development proxy forwards `/api` requests to this service.
 
-Pozostałe moduły (`auth`, `blog`, `projects`, baza danych i dokumentacja OpenAPI) znajdują się w kodzie, ale nie są podłączone w `src/app.ts`. Nie udostępniaj ich jako produkcyjnych endpointów bez osobnego przeglądu i konfiguracji.
+## Build and deploy
 
-## Zabezpieczenia i ograniczenia
+```sh
+npm ci
+npm run build
+npm start
+```
 
-- Helmet ustawia nagłówki odpowiedzi, CORS ogranicza originy przeglądarek, a parser JSON przyjmuje maksymalnie 1 MB.
-- Formularz waliduje długość i format pól oraz ogranicza wysyłkę do jednej wiadomości z adresu IP na 3 minuty. Limit jest przechowywany w pamięci procesu, więc nie współdzieli się między wieloma instancjami ani po restarcie.
-- Ukryte pole antyspamowe i limit IP ograniczają prosty spam, ale nie zastępują CAPTCHA ani weryfikacji nadawcy.
-- Backend wysyła automatyczne potwierdzenie na adres email podany w formularzu. To może zostać nadużyte do niechcianych wiadomości; przy większym spamie ogranicz lub usuń autoresponder i dodaj dodatkową ochronę.
-- CORS nie jest uwierzytelnianiem i nie blokuje wywołań z curl ani serwerów.
-- Skan `npm audit` uruchamiaj przed wdrożeniem; commituj `package-lock.json`, aby odtwarzać sprawdzone wersje zależności.
+The build is written to `dist/`; `npm start` launches `dist/server.js`. Configure the Node.js host or Passenger to start this entry point (or an equivalent wrapper) and serve the API over HTTPS.
+
+The app trusts one proxy hop (`trust proxy = 1`) so Express can identify client IPs for rate limiting. This value must match the real hosting topology. Do not remove hosting-generated Passenger configuration unless the application is being reconfigured in the hosting panel.
+
+## Security posture
+
+- Helmet adds security headers; CORS allows only configured browser origins; JSON request bodies are capped at 1 MB.
+- Contact fields are validated, and submissions are limited to one per client IP every three minutes.
+- The rate limiter uses in-process memory. Multiple backend instances do not share counters, and restarts clear them.
+- The hidden honeypot and IP limit reduce simple spam but are not a CAPTCHA or proof of email ownership.
+- An automatic confirmation is sent to the address supplied in the form. If that is abused, consider disabling the auto-reply or adding a challenge.
+- CORS does not authenticate API clients; non-browser tools can call a public endpoint directly.
+
+Run `npm audit` from this directory before deploying dependency updates, and commit `package-lock.json` to keep installs reproducible.
